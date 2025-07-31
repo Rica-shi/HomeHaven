@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Management</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    body {
+      background: #f5f3f0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .main-card {
+      background: #f8f5f2;
+      border-radius: 28px;
+      box-shadow: 0 2px 16px rgba(139,92,42,0.08);
+      max-width: 1400px;
+      width: 95%;
+      margin: 0 auto 35px auto;
+      padding: 2px 32px 32px 32px;
+      border: 6px solid #e5e0da;
+    }
+    .main-card h2 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+      color: #333;
+    }
+    .action-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 18px;
+      justify-content: flex-end;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 18px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-beige {
+      background: #e5d3bc;
+      color: #5a4632;
+    }
+    .btn-beige:hover {
+      background: #d6c2a8;
+    }
+    .btn-blue {
+      background: #dbe3f7;
+      color: #2a3a5c;
+    }
+    .btn-blue:hover {
+      background: #b7c6e6;
+    }
+    .btn-gray {
+      background: #bdbdbd;
+      color: #333;
+    }
+    .btn-gray:hover {
+      background: #a0a0a0;
+    }
+    .btn-red {
+      background: #ff6b6b;
+      color: white;
+    }
+    .btn-red:hover {
+      background: #e74c3c;
+    }
+    .table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(139,92,42,0.06);
+    }
+    th, td {
+      padding: 16px 14px;
+      text-align: left;
+      font-size: 1rem;
+    }
+    th {
+      background: #ede3d3;
+      color: #5a4632;
+      font-weight: 600;
+    }
+    tr:not(:last-child) td {
+      border-bottom: 1px solid #f0e6d8;
+    }
+    .status-badge {
+      padding: 4px 14px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #ede3d3;
+      color: #5a4632;
+      display: inline-block;
+    }
+    .status-inactive {
+      background: #ff6b6b;
+      color: #fff;
+    }
+    .stock-badge {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .stock-available {
+      background: #d5f4e6;
+      color: #27ae60;
+    }
+    .stock-low {
+      background: #fef5e7;
+      color: #f39c12;
+    }
+    .stock-out {
+      background: #fadbd8;
+      color: #e74c3c;
+    }
+    .img-thumb {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #eee;
+      margin-right: 4px;
+      background: #f5f3f0;
+    }
+    .img-thumb-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .modal-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .custom-modal {
+      background: #f8f5f2;
+      border-radius: 22px;
+      box-shadow: 0 8px 32px rgba(139,92,42,0.18);
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      border: 1px solid #e5e0da;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 24px 24px 24px;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      left: 0;
+      right: 0;
+    }
+    @media (max-width: 500px) {
+      .custom-modal {
+        max-width: 98vw;
+        padding: 12px 4vw 18px 4vw;
+      }
+    }
+    .custom-modal-header {
+      background: #e5d3bc;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 24px 10px 24px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #5a4632;
+      margin-bottom: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      box-sizing: border-box;
+    }
+    .custom-modal-title {
+      flex: 1 1 auto;
+      text-align: left;
+      padding-right: 12px;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+    }
+    .modal-close-btn {
+      background: none;
+      border: none;
+      color: #5a4632;
+      font-size: 1.6rem;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      margin-left: 12px;
+    }
+    .modal-close-btn:hover {
+      background: #e5e0da;
+    }
+    .custom-modal-body {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 10px 24px 0 0px;
+    }
+    .mb-3 {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+    .form-label {
+      font-weight: 600;
+      color: #5a4632;
+      margin-bottom: 2px;
+      text-align: left;
+      width: 100%;
+      font-size: 0.95rem;
+      padding-left: 0;
+      margin-left: 0;
+    }
+    .form-control, select, textarea {
+      border-radius: 8px;
+      border: 1.5px solid #e5e0da;
+      padding: 4px 8px;
+      font-size: 0.93rem;
+      margin-bottom: 0;
+      background: #fff;
+      color: #333;
+      box-shadow: none;
+      outline: none;
+      transition: border 0.2s;
+      width: 100%;
+      box-sizing: border-box;
+      margin-left: 0 !important;
+      padding-left: 0 !important;
+      display: block;
+      margin-top: 0;
+    }
+    .form-control:focus, select:focus {
+      border-color: #b7c6e6;
+    }
+    .existing-imgs-label {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #333;
+    }
+    .remove-img-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 0.9rem;
+      margin-left: -18px;
+      margin-right: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .remove-img-btn:hover {
+      background: #c0392b;
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      margin: 2px;
+    }
+    .photo-count-box {
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-left: 4px;
+    }
+    td .btn {
+      display: inline-block;
+      margin: 2px;
+    }
+    .carousel-container {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+    .carousel-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .carousel-slide.active {
+      opacity: 1;
+    }
+    .carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .carousel-nav {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      z-index: 2;
+    }
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .carousel-dot.active {
+      background: rgba(255,255,255,0.9);
+    }
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+      cursor: pointer;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .carousel-arrow:hover {
+      background: rgba(0,0,0,0.8);
+    }
+    .carousel-arrow.prev {
+      left: 2px;
+    }
+    .carousel-arrow.next {
+      right: 2px;
+    }
+    .carousel-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="header"></div>
+  <script>$(function(){$('#header').load('../header.html');});</script>
+  <div class="main-card">
+    <h2>Product Management</h2>
+    <div class="action-bar">
+      <button class="btn btn-beige" id="printReportBtn">Print Report</button>
+      <button class="btn btn-beige" id="addCategoryBtn">Add Category</button>
+      <button class="btn btn-beige" id="addProductBtn">Add Product</button>
+    </div>
+    <table class="table" id="productsTable">
+      <thead>
+        <tr>
+          <th>Id</th>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Category</th>
+          <th>Stock</th>
+          <th>Photo</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+          <tbody>
+            <!-- Products will be loaded here -->
+          </tbody>
+    </table>
+      </div>
+
+  <!-- Add/Edit Product Modal -->
+  <div class="modal modal-bg" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true" style="display:none;">
+    <div class="custom-modal">
+      <form id="productForm" enctype="multipart/form-data">
+        <div class="custom-modal-header">
+          <span class="custom-modal-title">Add/Edit Product</span>
+          <button type="button" class="modal-close-btn" id="closeProductModalBtn" aria-label="Close">&times;</button>
+        </div>
+        <div class="custom-modal-body">
+          <input type="hidden" id="productId">
+          <div class="mb-3">
+            <label for="productName" class="form-label">Name</label>
+            <input type="text" class="form-control" id="productName" name="name" required>
+    </div>
+          <div class="mb-3">
+            <label for="productCategory" class="form-label">Category</label>
+            <select class="form-control" id="productCategory" name="category_id" required></select>
+  </div>
+          <div class="mb-3">
+            <label for="productSKU" class="form-label">SKU</label>
+            <input type="text" class="form-control" id="productSKU" name="sku" required>
+          </div>
+          <div class="mb-3">
+            <label for="productPrice" class="form-label">Price</label>
+            <input type="number" class="form-control" id="productPrice" name="sell_price" required min="0" step="0.01">
+          </div>
+          <div class="mb-3">
+            <label for="productStock" class="form-label">Stock</label>
+            <input type="number" class="form-control" id="productStock" name="stock" required min="0" step="1">
+          </div>
+          <div class="mb-3">
+            <label for="productImages" class="form-label">Product Images</label>
+            <input type="file" class="form-control" id="productImages" name="images" accept="image/*" multiple>
+            <div id="existingImagesSection" class="mt-2" style="display:none;">
+              <div class="existing-imgs-label">Existing Images:</div>
+              <div id="existingImages" class="img-thumb-wrapper"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="productStatus" class="form-label">Status</label>
+            <select class="form-control" id="productStatus" name="status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          </div>
+          <div class="mb-3">
+            <label for="productDescription" class="form-label">Description</label>
+            <textarea class="form-control" id="productDescription" name="description"></textarea>
+          </div>
+        </div>
+        <div class="custom-modal-footer">
+          <button type="button" class="btn btn-gray" id="cancelProductBtn">Cancel</button>
+          <button type="submit" class="btn btn-blue">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Reviews Section -->
+  <div class="main-card" id="reviewsSection" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h2 id="reviewsTitle">Customer Reviews</h2>
+      <button class="btn btn-gray btn-sm" id="closeReviewsBtn" style="margin:0;">Close Reviews</button>
+    </div>
+    <div id="reviewsList"></div>
+  </div>
+
+  <script>
+    // Use a different variable name to avoid conflict with seller.js
+    const REVIEWS_API_BASE = 'http://localhost:4000/api/v1';
+    
+    function renderReviews(reviews) {
+      let html = '';
+      if (!reviews || !reviews.length) {
+        html = '<div style="color:#888;text-align:center;padding:20px;">No reviews yet for this product.</div>';
+      } else {
+        reviews.forEach(r => {
+          const stars = '★'.repeat(r.rating) + '☆'.repeat(5-r.rating);
+          html += `<div class='review-box' style='border-bottom:1px solid #eee;padding:15px 0;'>
+            <div style='font-weight:600;color:#333;'>${escapeHtml(r.fname || '')} ${escapeHtml(r.lname || '')} <span style='color:#f5b301;'>${stars}</span></div>
+            <div style='margin:8px 0 0 0;color:#666;'>${r.review_text ? escapeHtml(r.review_text) : ''}</div>
+            <div style='font-size:0.9em;color:#aaa;margin-top:5px;'>${new Date(r.created_at).toLocaleString()}</div>
+          </div>`;
+        });
+      }
+      $('#reviewsList').html(html);
+    }
+
+    async function loadReviews(item_id) {
+      try {
+        const res = await fetch(`${REVIEWS_API_BASE}/products/${item_id}/reviews`);
+        const data = await res.json();
+        if (data.success) {
+          renderReviews(data.reviews);
+          $('#reviewsSection').show();
+        } else {
+          console.error('Failed to load reviews:', data.message);
+          $('#reviewsList').html('<div style="color:#e74c3c;text-align:center;padding:20px;">Failed to load reviews.</div>');
+          $('#reviewsSection').show();
+        }
+      } catch (error) {
+        console.error('Error loading reviews:', error);
+        $('#reviewsList').html('<div style="color:#e74c3c;text-align:center;padding:20px;">Error loading reviews.</div>');
+        $('#reviewsSection').show();
+      }
+    }
+
+    // Create carousel for multiple images
+    function createCarousel(images, productId) {
+      let slides = '';
+      let dots = '';
+      
+      images.forEach((image, index) => {
+        const imagePath = image.startsWith('http') ? image : `http://localhost:4000${image}`;
+        const activeClass = index === 0 ? 'active' : '';
+        slides += `<div class="carousel-slide ${activeClass}" data-index="${index}">
+          <img src="${imagePath}" alt="Product Image ${index + 1}">
+        </div>`;
+        dots += `<div class="carousel-dot ${activeClass}" data-index="${index}"></div>`;
+      });
+      
+      return `
+        <div class="carousel-wrapper">
+          <div class="carousel-container" data-product-id="${productId}">
+            ${slides}
+            ${images.length > 1 ? `
+              <button class="carousel-arrow prev" onclick="changeSlide(${productId}, -1)">‹</button>
+              <button class="carousel-arrow next" onclick="changeSlide(${productId}, 1)">›</button>
+              <div class="carousel-nav">
+                ${dots}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // Change carousel slide
+    function changeSlide(productId, direction) {
+      const container = document.querySelector(`[data-product-id="${productId}"]`);
+      if (!container) return;
+      
+      const slides = container.querySelectorAll('.carousel-slide');
+      const dots = container.querySelectorAll('.carousel-dot');
+      const currentSlide = container.querySelector('.carousel-slide.active');
+      const currentDot = container.querySelector('.carousel-dot.active');
+      
+      if (!currentSlide) return;
+      
+      const currentIndex = parseInt(currentSlide.dataset.index);
+      let newIndex = currentIndex + direction;
+      
+      // Loop around
+      if (newIndex < 0) newIndex = slides.length - 1;
+      if (newIndex >= slides.length) newIndex = 0;
+      
+      // Update active slide and dot
+      currentSlide.classList.remove('active');
+      currentDot.classList.remove('active');
+      
+      slides[newIndex].classList.add('active');
+      dots[newIndex].classList.add('active');
+    }
+
+    // Function to show reviews for a specific product
+    function showProductReviews(productId) {
+      if (productId) {
+        const product = allProducts.find(p => p.item_id == productId);
+        if (product) {
+          $('#reviewsTitle').text(`Customer Reviews - ${escapeHtml(product.name)}`);
+          loadReviews(productId);
+        }
+      }
+    }
+
+    // Close reviews section
+    function closeReviewsSection() {
+      $('#reviewsSection').hide();
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Modal open/close logic: always allow opening after closing
+    document.addEventListener('DOMContentLoaded', function() {
+      var closeBtn = document.getElementById('closeProductModalBtn');
+      var modal = document.getElementById('productModal');
+      var addBtn = document.getElementById('addProductBtn');
+      var cancelBtn = document.getElementById('cancelProductBtn');
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', function() {
+          modal.style.display = 'none';
+        });
+      }
+      if (addBtn && modal) {
+        addBtn.addEventListener('click', function() {
+          modal.style.display = 'flex';
+        });
+      }
+      if (cancelBtn && modal) {
+        cancelBtn.addEventListener('click', function() {
+          modal.style.display = 'none';
+        });
+      }
+    });
+  </script>
+  <!-- Removed seller.js to avoid conflicts with inline script -->
+  <script>
+    $(function() {
+      $(document).on('submit', '#productForm', function(e) {
+        let valid = true;
+        $('.product-error').remove();
+        const name = $('#productName').val().trim();
+        const sku = $('#productSKU').val().trim();
+        const price = parseFloat($('#productPrice').val());
+        const category = $('#productCategory').val();
+        const stock = parseInt($('#productStock').val(), 10);
+        const images = $('#productImages')[0] ? $('#productImages')[0].files : null;
+        if (!name) { $('#productName').after('<div class="product-error" style="color:#c00;font-size:0.95em;margin-top:2px;">Name is required.</div>'); valid = false; }
+        if (!sku) { $('#productSKU').after('<div class="product-error" style="color:#c00;font-size:0.95em;margin-top:2px;">SKU is required.</div>'); valid = false; }
+        if (isNaN(price) || price <= 0) { $('#productPrice').after('<div class="product-error" style="color:#c00;font-size:0.95em;margin-top:2px;">Enter a valid price.</div>'); valid = false; }
+        if (!category) { $('#productCategory').after('<div class="product-error" style="color:#c00;font-size:0.95em;margin-top:2px;">Select a category.</div>'); valid = false; }
+        if (isNaN(stock) || stock < 0) { $('#productStock').after('<div class="product-error" style="color:#c00;font-size:0.95em;margin-top:2px;">Enter a valid stock quantity.</div>'); valid = false; }
+        // Only require images for add (not edit)
+        if ($(this).data('mode') === 'add' && (!images || images.length === 0)) {
+          $('#productImages').after('<div class="product-error" style="color:#c00;font-size:0.95em;margin-top:2px;">At least one image is required.</div>');
+          valid = false;
+        }
+        if (!valid) { e.preventDefault(); return false; }
+      });
+    });
+  </script>
+  <script>
+    // Global variables for products management
+    let allProducts = [];
+    let allCategories = [];
+    let currentPage = 1;
+    let productsPerPage = 12;
+    let isLoadingMore = false;
+
+    // Utility functions
+    function escapeHtml(text) {
+      return text ? text.replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\'':'&#39;','"':'&quot;'}[c])) : '';
+    }
+
+    function getJwt() {
+      return localStorage.getItem('jwt_token');
+    }
+
+    // Action buttons for product table
+    function getActionButtons(product) {
+      const statusBtn = product.status === 'active'
+        ? `<button class="btn btn-gray btn-sm status-btn" data-id="${product.item_id}" title="Set Inactive">Inactive</button>`
+        : `<button class="btn btn-blue btn-sm status-btn" data-id="${product.item_id}" title="Set Active">Active</button>`;
+      
+      return `
+        <button class="btn btn-red btn-sm delete-btn" data-id="${product.item_id}" title="Delete">Delete</button>
+        <button class="btn btn-beige btn-sm edit-btn" data-id="${product.item_id}" title="Edit">Edit</button>
+        <button class="btn btn-blue btn-sm reviews-btn" data-id="${product.item_id}" title="View Reviews">Reviews</button>
+        ${statusBtn}
+      `;
+    }
+
+    // Create product row with proper action buttons
+    function createProductRow(product) {
+      let imgs = '';
+      let imageArray = [];
+      
+      // Parse images
+      if (Array.isArray(product.image) && product.image.length > 0) {
+        imageArray = product.image;
+      } else if (typeof product.image === 'string') {
+        try {
+          imageArray = JSON.parse(product.image);
+        } catch (e) {
+          imageArray = [product.image];
+        }
+      }
+      
+      // Create carousel if multiple images, otherwise single image
+      if (imageArray.length > 1) {
+        imgs = createCarousel(imageArray, product.item_id);
+      } else if (imageArray.length === 1) {
+        const imagePath = imageArray[0].startsWith('http') ? imageArray[0] : `http://localhost:4000${imageArray[0]}`;
+        imgs = `<img src="${imagePath}" class="img-thumb" alt="Product Image">`;
+      } else {
+        imgs = `<div class="img-thumb" style="background:#f5f3f0;display:flex;align-items:center;justify-content:center;color:#999;">No Image</div>`;
+      }
+
+      const statusClass = product.status === 'inactive' ? 'status-badge status-inactive' : 'status-badge';
+      const category = allCategories.find(c => c.category_id == product.category_id);
+      
+      // Handle stock quantity display
+      const stockQuantity = parseInt(product.stock_quantity || product.stock || product.quantity || 0);
+      const stockClass = stockQuantity === 0 ? 'stock-out' : stockQuantity <= 10 ? 'stock-low' : 'stock-available';
+      const stockText = stockQuantity === 0 ? 'Out of Stock' : stockQuantity <= 10 ? `${stockQuantity} left` : `${stockQuantity}`;
+      
+      return `<tr>
+        <td>${product.item_id}</td>
+        <td>${escapeHtml(product.name)}</td>
+        <td>₱${parseFloat(product.sell_price).toLocaleString()}</td>
+        <td>${category ? escapeHtml(category.name) : ''}</td>
+        <td><span class="stock-badge ${stockClass}">${stockText}</span></td>
+        <td><div class="img-thumb-wrapper">${imgs}</div></td>
+        <td><span class="${statusClass}">${escapeHtml(product.status)}</span></td>
+        <td>${getActionButtons(product)}</td>
+      </tr>`;
+    }
+
+    // Load products with proper error handling
+    async function loadSellerProductsInfinite(append = false) {
+      try {
+        if (!allProducts.length) {
+          const res = await fetch('http://localhost:4000/api/v1/seller/products', { 
+            headers: { 'Authorization': `Bearer ${getJwt()}` } 
+          });
+          const data = await res.json();
+          if (data.success) {
+            allProducts = data.products || [];
+          } else {
+            console.error('Failed to load products:', data.message);
+            throw new Error(data.message || 'Failed to load products');
+          }
+        }
+
+        const tbody = $('#productsTable tbody');
+        if (!append) tbody.empty();
+        
+        if (allProducts.length === 0) {
+          tbody.append('<tr><td colspan="8" style="text-align:center;color:#888;">No products found.</td></tr>');
+          return;
+        }
+
+        const startIndex = (currentPage - 1) * productsPerPage;
+        const endIndex = startIndex + productsPerPage;
+        const pageProducts = allProducts.slice(startIndex, endIndex);
+        
+        pageProducts.forEach(product => {
+          tbody.append(createProductRow(product));
+        });
+
+        // Setup event handlers for action buttons
+        setupActionButtonHandlers();
+        
+      } catch (err) {
+        console.error('Error loading products:', err);
+        $('#productsTable tbody').append('<tr><td colspan="8" style="text-align:center;color:#e74c3c;">Failed to load products.</td></tr>');
+      }
+    }
+
+    // Setup event handlers for action buttons
+    function setupActionButtonHandlers() {
+      // Delete button
+      $(document).off('click.delete-btn').on('click.delete-btn', '.delete-btn', function() {
+        const productId = $(this).data('id');
+        if (confirm('Are you sure you want to delete this product?')) {
+          deleteProduct(productId);
+        }
+      });
+
+      // Edit button
+      $(document).off('click.edit-btn').on('click.edit-btn', '.edit-btn', function() {
+        const productId = $(this).data('id');
+        const product = allProducts.find(p => p.item_id == productId);
+        if (product) {
+          showProductModal(true, product);
+        }
+      });
+
+      // Status toggle button
+      $(document).off('click.status-btn').on('click.status-btn', '.status-btn', function() {
+        const productId = $(this).data('id');
+        const product = allProducts.find(p => p.item_id == productId);
+        if (product) {
+          toggleProductStatus(productId, product.status === 'active' ? 'inactive' : 'active');
+        }
+      });
+
+      // Reviews button
+      $(document).off('click.reviews-btn').on('click.reviews-btn', '.reviews-btn', function() {
+        const productId = $(this).data('id');
+        const product = allProducts.find(p => p.item_id == productId);
+        if (product) {
+          showProductReviews(productId);
+          // Scroll to reviews section
+          $('#reviewsSection')[0].scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    }
+
+    // Delete product function
+    async function deleteProduct(productId) {
+      try {
+        const response = await fetch(`http://localhost:4000/api/v1/seller/products/${productId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${getJwt()}` }
+        });
+        const data = await response.json();
+        if (data.success) {
+          // Remove from local array and reload
+          allProducts = allProducts.filter(p => p.item_id != productId);
+          loadSellerProductsInfinite(false);
+          alert('Product deleted successfully!');
+        } else {
+          alert('Failed to delete product: ' + (data.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error deleting product:', error);
+        alert('Failed to delete product');
+      }
+    }
+
+    // Toggle product status
+    async function toggleProductStatus(productId, newStatus) {
+      try {
+        const response = await fetch(`http://localhost:4000/api/v1/seller/products/${productId}/status`, {
+          method: 'PATCH',
+          headers: { 
+            'Authorization': `Bearer ${getJwt()}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ status: newStatus })
+        });
+        const data = await response.json();
+        if (data.success) {
+          // Update local array and reload
+          const product = allProducts.find(p => p.item_id == productId);
+          if (product) {
+            product.status = newStatus;
+          }
+          loadSellerProductsInfinite(false);
+          alert('Product status updated successfully!');
+        } else {
+          alert('Failed to update product status: ' + (data.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error updating product status:', error);
+        alert('Failed to update product status');
+      }
+    }
+
+    // Show product modal for editing
+    function showProductModal(editing = false, product = null) {
+      const modal = document.getElementById('productModal');
+      if (modal) {
+        modal.style.display = 'flex';
+        
+        if (editing && product) {
+          // Populate form with product data
+          $('#productId').val(product.item_id);
+          $('#productName').val(product.name);
+          $('#productCategory').val(product.category_id);
+          $('#productSKU').val(product.sku);
+          $('#productPrice').val(product.sell_price);
+          $('#productStatus').val(product.status);
+          $('#productDescription').val(product.description);
+          
+          // Handle existing images
+          if (product.image) {
+            $('#existingImagesSection').show();
+            // Populate existing images (you may need to adjust this based on your image structure)
+          }
+        } else {
+          // Clear form for new product
+          $('#productForm')[0].reset();
+          $('#productId').val('');
+          $('#existingImagesSection').hide();
+        }
+      }
+    }
+
+    // Infinite scroll handler
+    function handleInfiniteScrollSellerTable() {
+      if (isLoadingMore) return;
+      const table = document.getElementById('productsTable');
+      if (!table) return;
+      const scrollY = window.scrollY || window.pageYOffset;
+      const windowH = window.innerHeight;
+      const tableBottom = table.getBoundingClientRect().bottom + scrollY;
+      if (scrollY + windowH + 200 >= tableBottom) {
+        const totalPages = Math.ceil(allProducts.length / productsPerPage);
+        if (currentPage < totalPages) {
+          isLoadingMore = true;
+          currentPage++;
+          setTimeout(() => {
+            loadSellerProductsInfinite(true);
+            isLoadingMore = false;
+          }, 300);
+        }
+      }
+    }
+
+    // Load categories for dropdown
+    async function loadCategories() {
+      try {
+        const response = await fetch('http://localhost:4000/api/v1/products/categories');
+        const data = await response.json();
+        if (data.success) {
+          allCategories = data.categories || [];
+          populateCategoryDropdown();
+        }
+      } catch (error) {
+        console.error('Error loading categories:', error);
+      }
+    }
+
+    // Populate category dropdown
+    function populateCategoryDropdown() {
+      const dropdown = $('#productCategory');
+      dropdown.empty();
+      dropdown.append('<option value="">Select Category</option>');
+      allCategories.forEach(category => {
+        dropdown.append(`<option value="${category.category_id}">${category.name}</option>`);
+      });
+    }
+
+    // Initialize page
+    $(document).ready(function() {
+      // Check authentication
+      const jwt = getJwt();
+      const role = localStorage.getItem('user_role');
+      if (!jwt || role !== 'seller') {
+        window.location.href = '../login.html?reason=unauthorized';
+        return;
+      }
+
+      // Load initial data
+      allProducts = [];
+      currentPage = 1;
+      
+      // Load categories first, then products
+      loadCategories().then(() => {
+        loadSellerProductsInfinite(false);
+      });
+
+      // Setup infinite scroll
+      $(window).off('scroll.sellercrud').on('scroll.sellercrud', handleInfiniteScrollSellerTable);
+
+      // Setup modal events
+      $('#addProductBtn').on('click', function() {
+        showProductModal(false);
+      });
+
+      $('#closeProductModalBtn, #cancelProductBtn').on('click', function() {
+        $('#productModal').hide();
+      });
+
+      // Close reviews button
+      $('#closeReviewsBtn').on('click', function() {
+        closeReviewsSection();
+      });
+
+      // Carousel dot click handlers
+      $(document).off('click.carousel-dot').on('click.carousel-dot', '.carousel-dot', function() {
+        const container = $(this).closest('.carousel-container');
+        const productId = container.data('product-id');
+        const targetIndex = parseInt($(this).data('index'));
+        
+        // Update active slide and dot
+        container.find('.carousel-slide.active').removeClass('active');
+        container.find('.carousel-dot.active').removeClass('active');
+        
+        container.find(`.carousel-slide[data-index="${targetIndex}"]`).addClass('active');
+        $(this).addClass('active');
+      });
+      
+      // Load footer
+      $('#footer').load('footer.html');
+    });
+  </script>
+  
+  <!-- Footer -->
+  <div id="footer"></div>
+</body>
+</html> 

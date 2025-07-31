@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - View Orders</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #a67c52;
+      --primary-light: #d4b08c;
+      --primary-dark: #8b6b3d;
+      --secondary-color: #c19a6b;
+      --background-light: #faf8f5;
+      --background-dark: #f0ebe6;
+      --text-dark: #5d4c3a;
+      --text-medium: #8b7355;
+      --text-light: #fffdfa;
+      --shadow-light: 0 4px 20px rgba(166, 124, 82, 0.08);
+      --shadow-medium: 0 8px 32px rgba(166, 124, 82, 0.12);
+      --shadow-dark: 0 12px 40px rgba(166, 124, 82, 0.15);
+      --transition-fast: all 0.15s ease-out;
+      --transition-medium: all 0.3s ease-out;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+      --info-color: #17a2b8;
+    }
+    
+    body { 
+      background: var(--background-light); 
+      font-family: 'Montserrat', sans-serif;
+      color: var(--text-dark);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 2rem;
+      text-align: center;
+      position: relative;
+    }
+    
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 3px;
+      background: var(--primary-color);
+      border-radius: 2px;
+    }
+    
+    .admin-orders-filter {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow-light);
+      margin-bottom: 2rem;
+      border: 1px solid rgba(166, 124, 82, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .admin-orders-filter label {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-right: 0.5rem;
+    }
+    
+    .admin-orders-filter select {
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--primary-light);
+      border-radius: 8px;
+      background: white;
+      color: var(--text-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      transition: var(--transition-fast);
+      min-width: 150px;
+    }
+    
+    .admin-orders-filter select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(166, 124, 82, 0.1);
+    }
+    
+    .admin-orders-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-light);
+      border: 1px solid rgba(166, 124, 82, 0.1);
+    }
+    
+    .admin-orders-table th {
+      background: var(--primary-color);
+      color: white;
+      padding: 1.25rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+    
+    .admin-orders-table th:first-child {
+      border-top-left-radius: 16px;
+    }
+    
+    .admin-orders-table th:last-child {
+      border-top-right-radius: 16px;
+    }
+    
+    .admin-orders-table td {
+      padding: 1.25rem 1rem;
+      border-bottom: 1px solid rgba(166, 124, 82, 0.1);
+      color: var(--text-dark);
+      font-size: 0.9rem;
+    }
+    
+    .admin-orders-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .admin-orders-table tr:nth-child(even) {
+      background: var(--background-light);
+    }
+    
+    .admin-orders-table tr:hover {
+      background: rgba(166, 124, 82, 0.05);
+      transition: var(--transition-fast);
+    }
+    
+    .order-status {
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .order-status.pending { background: var(--warning-color); color: white; }
+    .order-status.processing { background: var(--info-color); color: white; }
+    .order-status.shipped { background: var(--primary-color); color: white; }
+    .order-status.delivered { background: var(--success-color); color: white; }
+    .order-status.cancelled { background: var(--danger-color); color: white; }
+    
+    .view-order-btn {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .view-order-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(166, 124, 82, 0.3);
+    }
+    
+    .order-details-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+    
+    .order-details-content {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 16px;
+      min-width: 400px;
+      max-width: 90vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-dark);
+      border: 1px solid rgba(166, 124, 82, 0.1);
+      position: relative;
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: var(--text-medium);
+      transition: var(--transition-fast);
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    
+    .close-modal:hover {
+      background: var(--background-light);
+      color: var(--text-dark);
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .admin-orders-filter {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+      }
+      
+      .admin-orders-filter select {
+        min-width: auto;
+      }
+      
+      .admin-orders-table {
+        font-size: 0.8rem;
+      }
+      
+      .admin-orders-table th,
+      .admin-orders-table td {
+        padding: 0.75rem 0.5rem;
+      }
+      
+      .order-details-content {
+        min-width: 90vw;
+        margin: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="header"></div>
+  <div class="container">
+    <h1>Admin - View Orders</h1>
+    <div class="admin-orders-filter">
+      <label for="orderStatusFilter">Filter by Status:</label>
+      <select id="orderStatusFilter">
+        <option value="">All</option>
+        <option value="pending">Pending</option>
+        <option value="processing">Processing</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <table class="admin-orders-table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Date</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="ordersTableBody">
+        <tr><td colspan="6" style="text-align:center; color:#888;">Loading orders...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="order-details-modal" id="orderDetailsModal">
+    <div class="order-details-content">
+      <span class="close-modal" id="closeOrderModal">&times;</span>
+      <div id="orderDetailsContent">Loading...</div>
+    </div>
+  </div>
+  
+  <!-- Footer -->
+  <div id="footer"></div>
+  
+  <script>
+    $('#header').load('../header.html');
+    const API_BASE = 'http://localhost:4000/api/v1';
+    let orders = [];
+    function fetchOrders() {
+      $('#ordersTableBody').html('<tr><td colspan="6" style="text-align:center; color:#888;">Loading orders...</td></tr>');
+      $.ajax({
+        url: API_BASE + '/admin/orders',
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('jwt_token') || '') },
+        success: function(res) {
+          if (res.success && res.orders.length) {
+            orders = res.orders;
+            renderOrders();
+          } else {
+            $('#ordersTableBody').html('<tr><td colspan="6" style="text-align:center; color:#888;">No orders found.</td></tr>');
+          }
+        },
+        error: function() {
+          $('#ordersTableBody').html('<tr><td colspan="6" style="text-align:center; color:#c00;">Failed to load orders.</td></tr>');
+        }
+      });
+    }
+    function renderOrders() {
+      const statusFilter = $('#orderStatusFilter').val();
+      let filtered = orders;
+      if (statusFilter) filtered = orders.filter(o => o.status === statusFilter);
+      if (!filtered.length) {
+        $('#ordersTableBody').html('<tr><td colspan="6" style="text-align:center; color:#888;">No orders found.</td></tr>');
+        return;
+      }
+      $('#ordersTableBody').html(filtered.map(o => `
+        <tr>
+          <td><strong>${o.order_number}</strong></td>
+          <td><span style="color: var(--text-medium);">${new Date(o.date_placed).toLocaleString()}</span></td>
+          <td><em>${o.customer_name || 'N/A'}</em></td>
+          <td><span class="order-status ${o.status}">${o.status.charAt(0).toUpperCase() + o.status.slice(1)}</span></td>
+          <td><strong style="color: var(--success-color);">₱${parseFloat(o.total_amount).toFixed(2)}</strong></td>
+          <td><button class="view-order-btn" data-id="${o.orderinfo_id}">👁️ View</button></td>
+        </tr>
+      `).join(''));
+    }
+    $(document).on('change', '#orderStatusFilter', renderOrders);
+    $(document).on('click', '.view-order-btn', function() {
+      const id = $(this).data('id');
+      const order = orders.find(o => o.orderinfo_id == id);
+      if (!order) return;
+      $('#orderDetailsContent').html('<b>Order #:</b> ' + order.order_number + '<br><b>Date:</b> ' + new Date(order.date_placed).toLocaleString() + '<br><b>Status:</b> ' + order.status + '<br><b>Customer:</b> ' + (order.customer_name || '') + '<br><b>Total:</b> ₱' + parseFloat(order.total_amount).toFixed(2) + '<br><br><b>Items:</b><ul>' + (order.items ? order.items.map(i => `<li>${i.name} x${i.quantity}</li>`).join('') : '') + '</ul>');
+      $('#orderDetailsModal').fadeIn(200);
+    });
+    $('#closeOrderModal').on('click', function() { $('#orderDetailsModal').fadeOut(200); });
+    $(document).on('click', function(e) { if ($(e.target).is('#orderDetailsModal')) $('#orderDetailsModal').fadeOut(200); });
+    $(document).ready(function() {
+      fetchOrders();
+      $('#footer').load('footer.html');
+    });
+  </script>
+  <script>
+$(function() {
+  // Validate status filter
+  $('#orderStatusFilter').on('change', function() {
+    const val = $(this).val();
+    if (val && !['pending','processing','shipped','delivered','cancelled'].includes(val)) {
+      alert('Invalid status filter.');
+      $(this).val('');
+      return false;
+    }
+  });
+  // Validate view button
+  $(document).on('click', '.view-order-btn', function(e) {
+    const id = $(this).data('id');
+    if (!id || isNaN(id)) {
+      alert('Invalid order ID.');
+      e.preventDefault();
+      return false;
+    }
+  });
+});
+</script>
+</body>
+</html> 

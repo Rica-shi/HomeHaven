@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Haven - Sellers</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #a67c52;
+      --primary-light: #d4b08c;
+      --primary-dark: #8b6b3d;
+      --secondary-color: #c19a6b;
+      --background-light: #faf8f5;
+      --background-dark: #f0ebe6;
+      --text-dark: #5d4c3a;
+      --text-medium: #8b7355;
+      --text-light: #fffdfa;
+      --shadow-light: 0 4px 20px rgba(166, 124, 82, 0.08);
+      --shadow-medium: 0 8px 32px rgba(166, 124, 82, 0.12);
+      --shadow-dark: 0 12px 40px rgba(166, 124, 82, 0.15);
+      --transition-fast: all 0.15s ease-out;
+      --transition-medium: all 0.3s ease-out;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+      --info-color: #17a2b8;
+    }
+    
+    body { 
+      background: var(--background-light); 
+      font-family: 'Montserrat', sans-serif; 
+      color: var(--text-dark); 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    .container { 
+      max-width: 1400px; 
+      margin: 2rem auto; 
+      background: white; 
+      border-radius: 16px; 
+      box-shadow: var(--shadow-light); 
+      padding: 2rem; 
+      border: 1px solid rgba(166, 124, 82, 0.1);
+    }
+    
+    h1 { 
+      font-family: 'Playfair Display', serif; 
+      font-size: 2.5rem; 
+      font-weight: 700;
+      margin-bottom: 2rem; 
+      text-align: center;
+      position: relative;
+    }
+    
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 3px;
+      background: var(--primary-color);
+      border-radius: 2px;
+    }
+    
+    .profile-img { 
+      width: 40px; 
+      height: 40px; 
+      border-radius: 50%; 
+      object-fit: cover; 
+      border: 2px solid var(--primary-light);
+      box-shadow: var(--shadow-light);
+    }
+    
+    .action-btn {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      font-size: 0.8rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+    
+    .action-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(166, 124, 82, 0.3);
+    }
+    
+    /* DataTables customization */
+    .dataTables_wrapper .dataTables_filter input {
+      border: 2px solid var(--primary-light);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-family: 'Montserrat', sans-serif;
+    }
+    
+    .dataTables_wrapper .dataTables_filter input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(166, 124, 82, 0.1);
+    }
+    
+    .dataTables_wrapper .dataTables_length select {
+      border: 2px solid var(--primary-light);
+      border-radius: 6px;
+      padding: 0.3rem 0.5rem;
+      font-family: 'Montserrat', sans-serif;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+      border: 1px solid var(--primary-light);
+      border-radius: 6px;
+      margin: 0 2px;
+      padding: 0.5rem 0.8rem;
+      font-family: 'Montserrat', sans-serif;
+      transition: var(--transition-fast);
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+      background: var(--primary-color);
+      color: white !important;
+      border-color: var(--primary-color);
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+      background: var(--primary-color);
+      color: white !important;
+      border-color: var(--primary-color);
+    }
+    
+    @media (max-width: 700px) { 
+      .container { padding: 1rem; } 
+      h1 { font-size: 1.8rem; } 
+      table { font-size: 0.9rem; } 
+    }
+  </style>
+</head>
+<body>
+  <div id="header"></div>
+  <div class="container">
+    <h1>Sellers</h1>
+    <table id="sellersTable" class="display" style="width:100%">
+      <thead>
+        <tr>
+          <th>User ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Seller ID</th>
+          <th>Business Name</th>
+          <th>Business Description</th>
+          <th>Business Address</th>
+          <th>Business Phone</th>
+          <th>Business Email</th>
+          <th>Is Verified</th>
+          <th>Created At</th>
+          <th>Profile Image</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  
+  <!-- Footer -->
+  <div id="footer"></div>
+  
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script>
+    $('#header').load('../header.html');
+    const token = localStorage.getItem('jwt_token');
+    const userRole = localStorage.getItem('user_role');
+    if (!token || userRole !== 'admin') {
+      window.location.href = '../login.html?reason=unauthorized';
+    }
+    $(document).ready(function() {
+      $('#footer').load('footer.html');
+      const table = $('#sellersTable').DataTable({
+        columns: [
+          { data: 'id' },
+          { data: 'name' },
+          { data: 'email' },
+          { data: 'seller_id' },
+          { data: 'business_name' },
+          { data: 'business_description' },
+          { data: 'business_address' },
+          { data: 'business_phone' },
+          { data: 'business_email' },
+          { data: 'is_verified', render: renderVerified },
+          { data: 'created_at', render: renderDate },
+          { data: 'profile_image', render: renderImage },
+          { data: null, render: renderActions, orderable: false, searchable: false }
+        ]
+      });
+      loadSellers();
+      function loadSellers() {
+        $.ajax({
+          url: 'http://localhost:4000/api/v1/admin/sellers',
+          method: 'GET',
+          headers: { 'Authorization': 'Bearer ' + token },
+          success: function(res) {
+            if (res.success) {
+              table.clear().rows.add(res.sellers).draw();
+            } else {
+              alert('Failed to load sellers: ' + res.message);
+            }
+          },
+          error: function(xhr) {
+            alert('Error loading sellers: ' + (xhr.responseJSON?.message || xhr.statusText));
+          }
+        });
+      }
+      function renderImage(data) {
+        if (!data) return '';
+        return `<img src="http://localhost:4000${data}" class="profile-img" alt="Profile">`;
+      }
+      function renderDate(data) {
+        if (!data) return '';
+        return new Date(data).toLocaleString();
+      }
+      function renderVerified(data) {
+        return data ? 'Yes' : 'No';
+      }
+      function renderActions(data, type, row) {
+        if (type === 'display') {
+          return `<a href="seller-details.html?sellerId=${row.id}" class="action-btn" style="padding:0.3rem 0.8rem;">View Details</a>`;
+        }
+        return '';
+      }
+      function logout() {
+        localStorage.removeItem('jwt_token');
+        localStorage.removeItem('user_role');
+        localStorage.removeItem('user_name');
+        window.location.href = '../login.html';
+      }
+    });
+  </script>
+</body>
+</html> 

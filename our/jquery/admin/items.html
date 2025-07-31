@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - Manage Items</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #a67c52;
+      --primary-light: #d4b08c;
+      --primary-dark: #8b6b3d;
+      --secondary-color: #c19a6b;
+      --background-light: #faf8f5;
+      --background-dark: #f0ebe6;
+      --text-dark: #5d4c3a;
+      --text-medium: #8b7355;
+      --text-light: #fffdfa;
+      --shadow-light: 0 4px 20px rgba(166, 124, 82, 0.08);
+      --shadow-medium: 0 8px 32px rgba(166, 124, 82, 0.12);
+      --shadow-dark: 0 12px 40px rgba(166, 124, 82, 0.15);
+      --transition-fast: all 0.15s ease-out;
+      --transition-medium: all 0.3s ease-out;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+      --info-color: #17a2b8;
+    }
+    
+    body { 
+      background: var(--background-light); 
+      font-family: 'Montserrat', sans-serif;
+      color: var(--text-dark);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 2rem;
+      text-align: center;
+      position: relative;
+    }
+    
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 3px;
+      background: var(--primary-color);
+      border-radius: 2px;
+    }
+    
+    .admin-items-filter {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow-light);
+      margin-bottom: 2rem;
+      border: 1px solid rgba(166, 124, 82, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .admin-items-filter label {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-right: 0.5rem;
+    }
+    
+    .admin-items-filter select {
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--primary-light);
+      border-radius: 8px;
+      background: white;
+      color: var(--text-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      transition: var(--transition-fast);
+      min-width: 150px;
+    }
+    
+    .admin-items-filter select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(166, 124, 82, 0.1);
+    }
+    
+    #addItemBtn {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+    }
+    
+    #addItemBtn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-medium);
+    }
+    
+    .admin-items-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-light);
+      border: 1px solid rgba(166, 124, 82, 0.1);
+    }
+    
+    .admin-items-table th {
+      background: var(--primary-color);
+      color: white;
+      padding: 1.25rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+    
+    .admin-items-table th:first-child {
+      border-top-left-radius: 16px;
+    }
+    
+    .admin-items-table th:last-child {
+      border-top-right-radius: 16px;
+    }
+    
+    .admin-items-table td {
+      padding: 1.25rem 1rem;
+      border-bottom: 1px solid rgba(166, 124, 82, 0.1);
+      color: var(--text-dark);
+      font-size: 0.9rem;
+    }
+    
+    .admin-items-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .admin-items-table tr:nth-child(even) {
+      background: var(--background-light);
+    }
+    
+    .admin-items-table tr:hover {
+      background: rgba(166, 124, 82, 0.05);
+      transition: var(--transition-fast);
+    }
+    
+    .item-action-btn {
+      background: var(--success-color);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .item-action-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+    
+    .item-action-btn[data-status="active"] {
+      background: var(--danger-color);
+    }
+    
+    .item-action-btn[data-status="active"]:hover {
+      box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+    
+    .item-action-btn:disabled {
+      background: var(--text-medium);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .modal-bg {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+    
+    .modal-content {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 16px;
+      min-width: 400px;
+      max-width: 90vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-dark);
+      border: 1px solid rgba(166, 124, 82, 0.1);
+      position: relative;
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: var(--text-medium);
+      transition: var(--transition-fast);
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    
+    .close-modal:hover {
+      background: var(--background-light);
+      color: var(--text-dark);
+    }
+    
+    /* Status indicators */
+    .status-active {
+      color: var(--success-color);
+      font-weight: 600;
+    }
+    
+    .status-inactive {
+      color: var(--danger-color);
+      font-weight: 600;
+    }
+    
+    /* Loading and error states */
+    .loading-state, .error-state, .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-medium);
+      font-style: italic;
+    }
+    
+    .error-state {
+      color: var(--danger-color);
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .admin-items-filter {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+      }
+      
+      .admin-items-filter select {
+        min-width: auto;
+      }
+      
+      .admin-items-table {
+        font-size: 0.8rem;
+      }
+      
+      .admin-items-table th,
+      .admin-items-table td {
+        padding: 0.75rem 0.5rem;
+      }
+      
+      .modal-content {
+        min-width: 90vw;
+        margin: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="header"></div>
+  <div class="container">
+    <h1>Admin - Manage Items</h1>
+    <div class="admin-items-filter">
+      <label for="categoryFilter">Category:</label>
+      <select id="categoryFilter"><option value="">All</option></select>
+      <label for="sellerFilter" style="margin-left:16px;">Seller:</label>
+      <select id="sellerFilter"><option value="">All</option></select>
+      <button id="addItemBtn" style="margin-left:24px;">Add Item</button>
+    </div>
+    <table class="admin-items-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>SKU</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Seller</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="itemsTableBody">
+        <tr><td colspan="8" style="text-align:center; color:#888;">Loading items...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="modal-bg" id="itemModal">
+    <div class="modal-content">
+      <span class="close-modal" id="closeItemModal">&times;</span>
+      <div id="itemModalContent">Loading...</div>
+    </div>
+  </div>
+  
+  <!-- Footer -->
+  <div id="footer"></div>
+  
+  <script>
+    $('#header').load('../header.html');
+    const API_BASE = 'http://localhost:4000/api/v1/admin';
+    let allItems = [], allCategories = [], allSellers = [];
+    function showLoadingItems() {
+      $('#itemsTableBody').html('<tr><td colspan="8" style="text-align:center; color:#888;">Loading items...</td></tr>');
+    }
+    function showErrorItems(msg) {
+      $('#itemsTableBody').html('<tr><td colspan="8" style="text-align:center; color:#c00;">'+msg+'</td></tr>');
+    }
+    function showEmptyItems() {
+      $('#itemsTableBody').html('<tr><td colspan="8" style="text-align:center; color:#888;">No items found.</td></tr>');
+    }
+    function renderItems() {
+      const cat = $('#categoryFilter').val();
+      const seller = $('#sellerFilter').val();
+      let filtered = allItems;
+      if (cat) filtered = filtered.filter(i => String(i.category_id) === cat);
+      if (seller) filtered = filtered.filter(i => String(i.seller_id) === seller);
+      if (!filtered.length) return showEmptyItems();
+      $('#itemsTableBody').html(filtered.map(i => `
+        <tr>
+          <td><strong>${i.name}</strong></td>
+          <td><code style="background: var(--background-light); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">${i.sku}</code></td>
+          <td><span style="background: var(--primary-light); color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">${i.category_name || 'N/A'}</span></td>
+          <td><strong style="color: var(--success-color);">₱${parseFloat(i.sell_price).toFixed(2)}</strong></td>
+          <td><span style="background: ${i.stock_quantity > 10 ? 'var(--success-color)' : i.stock_quantity > 0 ? 'var(--warning-color)' : 'var(--danger-color)'}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">${i.stock_quantity != null ? i.stock_quantity : 'N/A'}</span></td>
+          <td><em>${i.seller_name || 'N/A'}</em></td>
+          <td><span class="status-${i.status}">${i.status.charAt(0).toUpperCase() + i.status.slice(1)}</span></td>
+          <td>
+            <button class="item-action-btn toggle-status-btn" data-id="${i.item_id}" data-status="${i.status}">
+              ${i.status === 'active' ? '🔴 Disable' : '🟢 Enable'}
+            </button>
+          </td>
+        </tr>
+      `).join(''));
+    }
+    function loadCategories() {
+      return $.ajax({
+        url: API_BASE + '/categories',
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('jwt_token') || '') },
+        success: function(res) {
+          if (res.success) {
+            allCategories = res.categories;
+            $('#categoryFilter').html('<option value="">All</option>' + allCategories.map(c => `<option value="${c.category_id}">${c.name}</option>`).join(''));
+          }
+        }
+      });
+    }
+    function loadSellers() {
+      return $.ajax({
+        url: API_BASE + '/sellers/all',
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('jwt_token') || '') },
+        success: function(res) {
+          if (res.success) {
+            allSellers = res.sellers;
+            $('#sellerFilter').html('<option value="">All</option>' + allSellers.map(s => `<option value="${s.seller_id}">${s.seller_name}</option>`).join(''));
+          }
+        }
+      });
+    }
+    function loadItems() {
+      showLoadingItems();
+      $.ajax({
+        url: API_BASE + '/items',
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('jwt_token') || '') },
+        success: function(res) {
+          if (res.success) {
+            allItems = res.items;
+            renderItems();
+          } else {
+            showErrorItems('Failed to load items.');
+          }
+        },
+        error: function() { showErrorItems('Failed to load items.'); }
+      });
+    }
+    $(document).on('change', '#categoryFilter, #sellerFilter', renderItems);
+    $(document).on('click', '.toggle-status-btn', function() {
+      const itemId = $(this).data('id');
+      const currentStatus = $(this).data('status');
+      const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+      $(this).prop('disabled', true).text('Updating...');
+      $.ajax({
+        url: API_BASE + '/items/' + itemId + '/status',
+        method: 'PATCH',
+        contentType: 'application/json',
+        data: JSON.stringify({ status: newStatus }),
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('jwt_token') || '') },
+        success: function(res) {
+          if (res.success) {
+            loadItems();
+          } else {
+            alert('Failed to update status.');
+            loadItems();
+          }
+        },
+        error: function() {
+          alert('Failed to update status.');
+          loadItems();
+        }
+      });
+    });
+    $(document).ready(function() {
+      $.when(loadCategories(), loadSellers()).then(loadItems);
+      $('#footer').load('footer.html');
+    });
+  </script>
+</body>
+</html> 

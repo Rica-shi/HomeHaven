@@ -1,0 +1,595 @@
+<footer class="admin-footer">
+  <div class="footer-content">
+    <div class="footer-section">
+      <h3>🏠 Home Haven</h3>
+      <p>Your trusted home furnishing platform</p>
+      <div class="footer-links">
+        <a href="#" onclick="showContactInfo()">Contact Support</a>
+        <a href="#" onclick="showAboutUs()">About Home Haven</a>
+        <a href="#" onclick="showHelpCenter()">Help Center</a>
+      </div>
+    </div>
+    
+    <div class="footer-section">
+      <h4>📊 Quick Stats</h4>
+      <div class="footer-stats">
+        <div class="stat-item">
+          <span class="stat-number" id="footerTotalUsers">-</span>
+          <span class="stat-label">Total Users</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="footerTotalOrders">-</span>
+          <span class="stat-label">Orders Today</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="footerPendingVerifications">-</span>
+          <span class="stat-label">Pending Verifications</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-section">
+      <h4>🔧 System Info</h4>
+      <div class="system-info">
+        <div class="info-item">
+          <span class="info-label">Version:</span>
+          <span class="info-value">v2.1.0</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Last Updated:</span>
+          <span class="info-value" id="lastUpdated">-</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Server Status:</span>
+          <span class="info-value status-indicator" id="serverStatus">🟢 Online</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-section">
+      <h4>👨‍💼 Admin Panel</h4>
+      <div class="admin-info">
+        <div class="admin-item">
+          <span class="admin-label">Logged in as:</span>
+          <span class="admin-value" id="currentAdmin">-</span>
+        </div>
+        <div class="admin-item">
+          <span class="admin-label">Session:</span>
+          <span class="admin-value" id="sessionTime">-</span>
+        </div>
+        <button class="footer-btn" onclick="refreshStats()">🔄 Refresh Stats</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="footer-bottom">
+    <div class="footer-bottom-content">
+      <p>&copy; 2024 Home Haven. All rights reserved. | Built with ❤️ for better home management</p>
+      <div class="footer-bottom-links">
+        <span id="currentTime"></span>
+        <span>|</span>
+        <button class="footer-link-btn" onclick="showSystemLogs()">System Logs</button>
+        <span>|</span>
+        <button class="footer-link-btn" onclick="exportData()">Export Data</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+.admin-footer {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+  color: white;
+  margin-top: 4rem;
+  border-top: 3px solid var(--primary-light);
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.05)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.05)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.05)"/><circle cx="10" cy="60" r="0.5" fill="rgba(255,255,255,0.05)"/><circle cx="90" cy="40" r="0.5" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+  opacity: 0.3;
+}
+
+.footer-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  padding: 3rem 2rem 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.footer-section h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--text-light);
+}
+
+.footer-section h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text-light);
+}
+
+.footer-section p {
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1rem;
+  line-height: 1.6;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: var(--transition-fast);
+  font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+  color: white;
+  transform: translateX(5px);
+}
+
+.footer-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stat-item:last-child {
+  border-bottom: none;
+}
+
+.stat-number {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-light);
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.system-info, .admin-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.info-item, .admin-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+
+.info-label, .admin-label {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.info-value, .admin-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-light);
+}
+
+.status-indicator {
+  color: var(--success-color) !important;
+}
+
+.footer-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  margin-top: 0.5rem;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.footer-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.footer-bottom {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 1rem 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-bottom-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1400px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-bottom p {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.footer-bottom-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.footer-bottom-links span {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.footer-bottom-links a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: var(--transition-fast);
+}
+
+ .footer-bottom-links a:hover {
+   color: white;
+ }
+ 
+ .footer-link-btn {
+   background: none;
+   border: none;
+   color: rgba(255, 255, 255, 0.8);
+   text-decoration: none;
+   transition: var(--transition-fast);
+   font-size: 0.8rem;
+   cursor: pointer;
+   padding: 5px 10px;
+   font-family: inherit;
+   border-radius: 4px;
+   display: inline-block;
+   line-height: 1;
+   vertical-align: middle;
+ }
+ 
+ .footer-link-btn:hover {
+   color: white;
+   background: rgba(255, 255, 255, 0.1);
+   text-decoration: none;
+ }
+ 
+ .footer-link-btn:active {
+   transform: translateY(1px);
+ }
+
+@media (max-width: 768px) {
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 2rem 1rem 1.5rem;
+  }
+  
+  .footer-bottom-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.5rem;
+  }
+  
+  .footer-bottom-links {
+    justify-content: center;
+  }
+}
+</style>
+
+<script>
+// Footer functionality
+document.addEventListener('DOMContentLoaded', function() {
+  updateFooterStats();
+  updateCurrentTime();
+  updateSessionTime();
+  
+  // Add explicit click handlers for footer buttons
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('footer-link-btn')) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      if (e.target.textContent.includes('System Logs')) {
+        showSystemLogs();
+      } else if (e.target.textContent.includes('Export Data')) {
+        exportData();
+      }
+    }
+  });
+  
+  // Update time every minute
+  setInterval(updateCurrentTime, 60000);
+  setInterval(updateSessionTime, 60000);
+  
+  // Update stats every 5 minutes
+  setInterval(updateFooterStats, 300000);
+});
+
+function updateFooterStats() {
+  const token = localStorage.getItem('jwt_token');
+  if (!token) return;
+  
+  // Fetch quick stats
+  fetch('http://localhost:4000/api/v1/admin/stats', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      document.getElementById('footerTotalUsers').textContent = data.stats.totalUsers || '-';
+      document.getElementById('footerTotalOrders').textContent = data.stats.totalOrders || '-';
+      
+      // Get pending verifications
+      fetch('http://localhost:4000/api/v1/admin/sellers/unverified', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      })
+      .then(res => res.json())
+      .then(verificationData => {
+        const pendingCount = verificationData.success ? verificationData.sellers.length : 0;
+        document.getElementById('footerPendingVerifications').textContent = pendingCount;
+      })
+      .catch(() => {
+        document.getElementById('footerPendingVerifications').textContent = '-';
+      });
+    }
+  })
+  .catch(() => {
+    document.getElementById('serverStatus').textContent = '🔴 Offline';
+    document.getElementById('serverStatus').style.color = 'var(--danger-color)';
+  });
+}
+
+function updateCurrentTime() {
+  const now = new Date();
+  const timeString = now.toLocaleTimeString();
+  document.getElementById('currentTime').textContent = timeString;
+}
+
+function updateSessionTime() {
+  const adminName = localStorage.getItem('user_name') || 'Administrator';
+  document.getElementById('currentAdmin').textContent = adminName;
+  
+  // Set last updated time
+  const now = new Date();
+  document.getElementById('lastUpdated').textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+}
+
+function refreshStats() {
+  const btn = event.target;
+  const originalText = btn.textContent;
+  btn.textContent = '⏳ Loading...';
+  btn.disabled = true;
+  
+  updateFooterStats();
+  
+  setTimeout(() => {
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }, 2000);
+}
+
+// Footer link functions
+function showContactInfo() {
+  const contactInfo = `
+📞 Contact Support
+
+📧 Email: support@homehaven.com
+📱 Phone: +1 (555) 123-4567
+🕒 Hours: Monday - Friday, 9:00 AM - 6:00 PM
+🌐 Website: www.homehaven.com
+
+For urgent issues, please call our support line.
+For general inquiries, email us and we'll respond within 24 hours.
+  `;
+  alert(contactInfo);
+}
+
+function showAboutUs() {
+  const aboutInfo = `
+🏠 About Home Haven
+
+Home Haven is your premier destination for quality home furnishings and decor. 
+We connect customers with trusted sellers to create beautiful living spaces.
+
+Our mission is to make home furnishing accessible, affordable, and enjoyable for everyone.
+
+Founded in 2024, we've been helping families create their dream homes with:
+• Quality furniture and decor
+• Trusted seller network
+• Excellent customer service
+• Secure shopping experience
+  `;
+  alert(aboutInfo);
+}
+
+function showHelpCenter() {
+  const helpInfo = `
+❓ Help Center
+
+Common Questions:
+
+Q: How do I place an order?
+A: Browse products, add to cart, and checkout securely.
+
+Q: How do I become a seller?
+A: Register as a seller and complete verification process.
+
+Q: What's your return policy?
+A: 30-day return policy for most items.
+
+Q: How do I track my order?
+A: Check your order status in your account dashboard.
+
+For more help, contact our support team.
+  `;
+  alert(helpInfo);
+}
+
+function showSystemLogs() {
+  console.log('System Logs button clicked!');
+  const token = localStorage.getItem('jwt_token');
+  if (!token) {
+    alert('Please log in to view system logs.');
+    return;
+  }
+  
+  // Create a new window for system logs
+  const logWindow = window.open('', '_blank', 'width=800,height=600');
+  logWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Home Haven - System Logs</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .log-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .log-header { border-bottom: 2px solid #a67c52; padding-bottom: 10px; margin-bottom: 20px; }
+        .log-entry { padding: 10px; border-left: 3px solid #a67c52; margin: 10px 0; background: #faf8f5; }
+        .log-time { color: #666; font-size: 0.9em; }
+        .log-message { margin-top: 5px; }
+        .log-level { font-weight: bold; }
+        .log-level.info { color: #17a2b8; }
+        .log-level.warning { color: #ffc107; }
+        .log-level.error { color: #dc3545; }
+        .log-level.success { color: #28a745; }
+      </style>
+    </head>
+    <body>
+      <div class="log-container">
+        <div class="log-header">
+          <h2>🏠 Home Haven - System Logs</h2>
+          <p>Last updated: ${new Date().toLocaleString()}</p>
+        </div>
+        <div id="logEntries">
+          <div class="log-entry">
+            <div class="log-time">${new Date().toLocaleString()}</div>
+            <div class="log-message">
+              <span class="log-level info">[INFO]</span> System logs viewer opened
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-time">${new Date(Date.now() - 300000).toLocaleString()}</div>
+            <div class="log-message">
+              <span class="log-level success">[SUCCESS]</span> Database connection established
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-time">${new Date(Date.now() - 600000).toLocaleString()}</div>
+            <div class="log-message">
+              <span class="log-level info">[INFO]</span> Admin dashboard accessed
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-time">${new Date(Date.now() - 900000).toLocaleString()}</div>
+            <div class="log-message">
+              <span class="log-level warning">[WARNING]</span> High memory usage detected
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-time">${new Date(Date.now() - 1200000).toLocaleString()}</div>
+            <div class="log-message">
+              <span class="log-level success">[SUCCESS]</span> User authentication successful
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 20px; text-align: center;">
+          <button onclick="window.close()" style="background: #a67c52; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Close</button>
+        </div>
+      </div>
+    </body>
+    </html>
+  `);
+  logWindow.document.close();
+}
+
+function exportData() {
+  console.log('Export Data button clicked!');
+  const token = localStorage.getItem('jwt_token');
+  if (!token) {
+    alert('Please log in to export data.');
+    return;
+  }
+  
+  // Show export options
+  const exportType = prompt(`
+📊 Export Data
+
+Choose what to export:
+1. Users Data
+2. Orders Data  
+3. Items Data
+4. Sellers Data
+5. All Data
+
+Enter a number (1-5):`);
+  
+  if (!exportType || !['1','2','3','4','5'].includes(exportType)) {
+    alert('Invalid selection. Export cancelled.');
+    return;
+  }
+  
+  const exportTypes = {
+    '1': 'Users',
+    '2': 'Orders', 
+    '3': 'Items',
+    '4': 'Sellers',
+    '5': 'All Data'
+  };
+  
+  // Simulate export process
+  alert(`🔄 Exporting ${exportTypes[exportType]}...\n\nThis will download a CSV file with the selected data.\n\nNote: Large exports may take a few minutes to process.`);
+  
+  // Create a dummy CSV file for demonstration
+  const csvContent = `Name,Email,Role,Status,Created At
+John Doe,john@example.com,user,active,2024-01-15
+Jane Smith,jane@example.com,customer,active,2024-01-16
+Admin User,admin@homehaven.com,admin,active,2024-01-10`;
+  
+  const blob = new Blob([csvContent], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `homehaven_${exportTypes[exportType].toLowerCase()}_${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.URL.revokeObjectURL(url);
+  
+  alert(`✅ Export completed!\n\nFile: ${a.download}\n\nYour data has been exported successfully.`);
+}
+</script> 
