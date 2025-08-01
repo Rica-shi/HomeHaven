@@ -356,6 +356,16 @@
   <div id="header"></div>
   <script>$(function(){$('#header').load('../header.html');});</script>
   
+  <!-- My Products Button Section -->
+  <div style="max-width: 1400px; margin: 20px auto; padding: 0 20px;">
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+      <button type="button" class="profile-btn" style="font-size: 1.2rem; padding: 12px 24px; background: #8B5C2A; color: #fff; border: none; border-radius: 12px; cursor: pointer; transition: background 0.2s; box-shadow: 0 2px 8px rgba(139, 92, 42, 0.15);" onclick="window.location.href='products.html'">
+        <i class="fas fa-box" style="margin-right: 8px;"></i>
+        My Products
+      </button>
+    </div>
+  </div>
+  
   <div class="profile-card-container">
     <div class="profile-card-content">
       <div class="profile-header-section">
@@ -401,9 +411,6 @@
             <input type="text" name="business_address" placeholder="Home Address" />
             <label>Phone Number:</label>
             <input type="text" name="business_phone" placeholder="" />
-            <div class="profile-btn-row">
-              <button type="button" class="profile-btn">My Products</button>
-            </div>
           </form>
         </div>
       </div>
@@ -641,10 +648,7 @@
       });
     });
 
-    // Button navigation
-    $('.profile-btn').eq(0).on('click', function() {
-      window.location.href = 'products.html';
-    });
+
 
     // Sales Report functionality - prevent redirection
     // $('#salesReportBtn').on('click', function(e) {

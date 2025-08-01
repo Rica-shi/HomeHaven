@@ -309,11 +309,11 @@
     <div class="hero-art">
       <img src="img/homehavenbg.png" alt="Framed Art" class="framed-art"/>
     </div>
-    <div class="hero-content">
-      <div class="hero-title">Elevate Your<br>Space</div>
-      <div class="hero-desc">Discover timeless pieces that bring comfort, style, and harmony into your home</div>
-      <button class="hero-btn">Shop Now</button>
-    </div>
+          <div class="hero-content">
+        <div class="hero-title">Elevate Your<br>Space</div>
+        <div class="hero-desc">Discover timeless pieces that bring comfort, style, and harmony into your home</div>
+        <button class="hero-btn" onclick="handleShopNow()">Shop Now</button>
+      </div>
   </section>
   <section class="products-section">
     <div style="display:flex;justify-content:center;margin-bottom:24px;">
@@ -323,8 +323,8 @@
       </div>
     </div>
     <div class="tabs">
-      <button class="tab active">Featured</button>
-      <button class="tab">Best Sellers</button>
+      <button class="tab active" onclick="switchTab('featured')">Featured</button>
+      <button class="tab" onclick="switchTab('bestsellers')">Best Sellers</button>
     </div>
     <div class="product-list" id="product-list">
       <div class="loading-message">Loading products...</div>
@@ -386,7 +386,7 @@
       `;
     }
 
-    // Load featured products
+    // Load featured products with randomization
     function loadFeaturedProducts() {
       const productList = document.getElementById('product-list');
       
@@ -402,7 +402,10 @@
             return;
           }
           
-          productList.innerHTML = data.products.map(product => `
+          // Randomize the products array
+          const shuffledProducts = data.products.sort(() => Math.random() - 0.5);
+          
+          productList.innerHTML = shuffledProducts.map(product => `
             <div class="product-card">
               <div class="product-img" style="background-image:url('img/products/${product.image || 'default.jpg'}'); background-size:cover; background-position:center;"></div>
               <div class="product-title">${product.name || 'Product Name'}</div>
@@ -421,6 +424,55 @@
         .catch(err => {
           console.error('Error loading products:', err);
           productList.innerHTML = '<div class="error-message">Error loading products. Please try again later.</div>';
+        });
+    }
+
+    // Load best sellers products
+    function loadBestSellers() {
+      const productList = document.getElementById('product-list');
+      
+      fetch('http://localhost:4000/api/v1/products/bestsellers')
+        .then(res => res.json())
+        .then(data => {
+          if (!data.success) {
+            // If bestsellers endpoint doesn't exist, fallback to all products
+            return fetch('http://localhost:4000/api/v1/products');
+          }
+          return res;
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (!data.success) {
+            throw new Error(data.message || 'Failed to load products');
+          }
+          
+          if (!data.products || data.products.length === 0) {
+            productList.innerHTML = '<div class="loading-message">No best sellers found.</div>';
+            return;
+          }
+          
+          // Randomize the products array for best sellers too
+          const shuffledProducts = data.products.sort(() => Math.random() - 0.5);
+          
+          productList.innerHTML = shuffledProducts.map(product => `
+            <div class="product-card">
+              <div class="product-img" style="background-image:url('img/products/${product.image || 'default.jpg'}'); background-size:cover; background-position:center;"></div>
+              <div class="product-title">${product.name || 'Product Name'}</div>
+              <div class="product-desc">${product.description ? (product.description.length > 100 ? product.description.substring(0, 100) + '...' : product.description) : 'No description available'}</div>
+              <div class="product-price">₱${parseFloat(product.sell_price || 0).toFixed(2)}</div>
+              <div class="product-rating">
+                <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+              </div>
+              <div class="product-actions">
+                <button class="product-btn" onclick="addToCart(${product.item_id})">Add to Cart</button>
+                <button class="product-btn" onclick="viewProduct(${product.item_id})">View Details</button>
+              </div>
+            </div>
+          `).join('');
+        })
+        .catch(err => {
+          console.error('Error loading best sellers:', err);
+          productList.innerHTML = '<div class="error-message">Error loading best sellers. Please try again later.</div>';
         });
     }
 
@@ -477,11 +529,45 @@
       }
     }
 
+    // Handle Shop Now button click
+    function handleShopNow() {
+      const token = localStorage.getItem('jwt_token');
+      const userRole = localStorage.getItem('user_role');
+      
+      if (!token || userRole !== 'customer') {
+        // Guest or non-customer user - redirect to login
+        window.location.href = 'login.html';
+      } else {
+        // Customer user - redirect to products page
+        window.location.href = 'customer/product_customer.html';
+      }
+    }
+
+    // Tab switching functionality
+    function switchTab(tabName) {
+      // Remove active class from all tabs
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // Add active class to clicked tab
+      event.target.classList.add('active');
+      
+      // Load appropriate content
+      if (tabName === 'featured') {
+        loadFeaturedProducts();
+      } else if (tabName === 'bestsellers') {
+        loadBestSellers();
+      }
+    }
+
     // Load products when page loads
     document.addEventListener('DOMContentLoaded', function() {
       validateAuth(); // Clean up any invalid tokens first
       loadHeader();
       loadFeaturedProducts();
+      
+
     });
 
     let searchTimeout = null;

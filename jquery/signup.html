@@ -72,42 +72,42 @@
       background: #FFE5D1;
       border-radius: 32px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 1.5px 8px rgba(0,0,0,0.10);
-      padding: 2vw 1.5vw 2vw 1.5vw;
-      width: 340px;
-      min-width: 260px;
-      max-width: 360px;
+      padding: 1.5vw 1.2vw 1.5vw 1.2vw;
+      width: 300px;
+      min-width: 240px;
+      max-width: 320px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin: 3vh 3vw 2vh auto;
+      margin: 8vh 3vw 2vh auto;
       z-index: 2;
       max-height: none;
       overflow-y: visible;
     }
     .logo {
-      width: 100px;
-      height: 100px;
+      width: 80px;
+      height: 80px;
       margin-bottom: 0.5vw;
       object-fit: contain;
     }
     .login-title {
-      font-size: 1.7rem;
+      font-size: 1.5rem;
       font-weight: 500;
       color: #8B5C2A;
       margin: 0.5vw 0 0.2vw 0;
       text-align: center;
     }
     .login-subtitle {
-      font-size: 0.95rem;
+      font-size: 0.85rem;
       color: #6d4c1c;
-      margin-bottom: 1.5vw;
+      margin-bottom: 1.2vw;
       text-align: center;
     }
     .login-form {
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 0.6vw;
+      gap: 0.5vw;
       margin-top: 0.3vw;
       margin-bottom: 0.3vw;
     }
@@ -122,10 +122,10 @@
     .login-form input[type="email"],
     .login-form input[type="password"] {
       width: 100%;
-      padding: 0.5vw 0.7vw;
+      padding: 0.4vw 0.6vw;
       border: 1px solid #d1bfa3;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.9rem;
       background: #fff;
       color: #6d4c1c;
       outline: none;
@@ -146,6 +146,12 @@
       outline: none;
       transition: none;
       margin-right: 0;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.4vw 0.6vw;
+      line-height: 1.5;
+      height: auto;
+      min-height: 38px;
     }
     .toggle-password {
       position: absolute;
@@ -183,8 +189,8 @@
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 0.5vw 0;
-      font-size: 1.2rem;
+      padding: 0.4vw 0;
+      font-size: 1.1rem;
       font-weight: 600;
       margin-top: 0.2vw;
       cursor: pointer;
@@ -366,7 +372,7 @@
       <button onclick="closeSuccessModal()" style="background:#8B5C2A; color:#fff; border:none; border-radius:8px; padding:0.7rem 2rem; font-size:1.1rem; font-weight:600; cursor:pointer;">OK</button>
     </div>
   </div>
-  <div class="footer">@Kung ano mang pwedeng ilagay here</div>
+  <div class="footer">© 2025 Home Haven. All rights reserved. | Quality furniture for every home</div>
   <script>
     // Still force lowercase for pasted or autofilled text
     document.getElementById('email').addEventListener('input', function(e) {
